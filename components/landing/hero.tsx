@@ -40,14 +40,14 @@ export function Hero() {
               shopping agent.
             </span>
           </h1>
-          <p className="animate-fade-up mt-7 max-w-md text-base leading-relaxed text-muted sm:text-lg [animation-delay:550ms]">
+          <p className="animate-fade-up mt-7 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg [animation-delay:550ms]">
             An AI that opens a real browser, searches the store for you, compares the options and
             adds the best pick to your cart. You watch every click.
           </p>
           <div className="animate-fade-up mt-10 flex flex-wrap gap-4 [animation-delay:700ms]">
             <Link
               href="/sign-up"
-              className="group flex items-center gap-3 rounded-md bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-background transition hover:bg-white hover:shadow-[0_0_40px_-8px] hover:shadow-accent/60"
+              className="group flex items-center gap-3 rounded-md bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-background transition hover:bg-white hover:shadow-[0_0_40px_-8px] hover:shadow-brand/60"
             >
               Start for free
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -71,7 +71,7 @@ export function Hero() {
           <Image src={headphonesBlack} alt="" className="size-12 rounded-lg object-cover" sizes="48px" />
           <div className="text-sm">
             <p className="font-medium">Best pick found</p>
-            <p className="text-muted">$129.99 · ★ 4.6</p>
+            <p className="text-muted-foreground">$129.99 · ★ 4.6</p>
           </div>
         </div>
       </div>

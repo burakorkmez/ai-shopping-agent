@@ -10,7 +10,7 @@ export function SectionHeading({
       <h2 className="font-display text-3xl leading-tight font-semibold uppercase tracking-tight sm:text-5xl">
         {title}
       </h2>
-      {description && <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">{description}</p>}
+      {description && <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">{description}</p>}
     </div>
   );
 }

@@ -1,16 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import footerImage from "@/public/images/footer.png";
-import { Logo } from "./nav";
+import { Logo } from "@/components/logo";
 
 const columns = [
   {
     title: "Product",
     links: [
-      { href: "#how-it-works", label: "How it works" },
-      { href: "#features", label: "Features" },
-      { href: "#pricing", label: "Pricing" },
-      { href: "#faq", label: "FAQ" },
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/#features", label: "Features" },
+      { href: "/pricing", label: "Pricing" },
+      { href: "/#faq", label: "FAQ" },
     ],
   },
   {

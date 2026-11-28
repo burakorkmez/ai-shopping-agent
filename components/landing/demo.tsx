@@ -33,7 +33,7 @@ export function Demo() {
 
       <div data-reveal className="relative mx-auto mt-16 max-w-6xl">
         {/* Soft glow behind the window */}
-        <div className="absolute -inset-x-10 -top-10 -bottom-10 -z-10 rounded-[3rem] bg-accent-strong/10 blur-3xl" />
+        <div className="absolute -inset-x-10 -top-10 -bottom-10 -z-10 rounded-[3rem] bg-brand-strong/10 blur-3xl" />
 
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-surface shadow-2xl shadow-black/60">
           {/* Window chrome */}
@@ -41,7 +41,7 @@ export function Demo() {
             <span className="size-2.5 rounded-full bg-white/15" />
             <span className="size-2.5 rounded-full bg-white/15" />
             <span className="size-2.5 rounded-full bg-white/15" />
-            <span className="ml-4 text-xs text-muted">aisle.app/chat/headphones-under-150</span>
+            <span className="ml-4 text-xs text-muted-foreground">aisle.app/chat/headphones-under-150</span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -67,9 +67,9 @@ function ChatPanel() {
             key={step}
             data-stagger
             style={{ "--delay": `${300 + i * 350}ms` } as React.CSSProperties}
-            className="flex items-center gap-3 text-xs text-muted"
+            className="flex items-center gap-3 text-xs text-muted-foreground"
           >
-            <span className="grid size-4 place-items-center rounded-full bg-accent/15 text-accent">
+            <span className="grid size-4 place-items-center rounded-full bg-brand/15 text-brand">
               <Check className="size-2.5" strokeWidth={3} />
             </span>
             {step}
@@ -86,16 +86,16 @@ function ChatPanel() {
           {products.map((product) => (
             <div
               key={product.name}
-              className={`relative rounded-lg border p-2 ${product.best ? "border-accent/50 bg-accent/5" : "border-white/5 bg-white/[0.02]"}`}
+              className={`relative rounded-lg border p-2 ${product.best ? "border-brand/50 bg-brand/5" : "border-white/5 bg-white/[0.02]"}`}
             >
               {product.best && (
-                <span className="absolute top-1.5 left-1.5 z-10 rounded bg-accent px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-background">
+                <span className="absolute top-1.5 left-1.5 z-10 rounded bg-brand px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-background">
                   Best pick
                 </span>
               )}
               <Image src={product.image} alt={product.name} sizes="140px" className="aspect-square rounded-md object-cover" />
               <p className="mt-2 truncate text-[11px] font-medium">{product.name}</p>
-              <div className="mt-0.5 flex items-center justify-between text-[11px] text-muted">
+              <div className="mt-0.5 flex items-center justify-between text-[11px] text-muted-foreground">
                 <span className="text-foreground">{product.price}</span>
                 <span className="flex items-center gap-0.5">
                   <Star className="size-2.5 fill-current" />
@@ -112,7 +112,7 @@ function ChatPanel() {
         style={{ "--delay": "2200ms" } as React.CSSProperties}
         className="mt-auto flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 py-2 pr-2 pl-4"
       >
-        <span className="flex-1 text-sm text-muted">Add the Nova to my cart</span>
+        <span className="flex-1 text-sm text-muted-foreground">Add the Nova to my cart</span>
         <span className="grid size-8 place-items-center rounded-lg bg-foreground text-background">
           <ArrowUp className="size-4" />
         </span>
@@ -126,8 +126,8 @@ function BrowserPanel() {
     <div className="flex flex-col border-t border-white/5 bg-black/20 lg:border-t-0">
       {/* Browser toolbar */}
       <div className="flex items-center gap-3 border-b border-white/5 px-4 py-2.5">
-        <RotateCw className="size-3.5 text-muted" />
-        <div className="flex flex-1 items-center gap-2 truncate rounded-md bg-white/5 px-3 py-1.5 text-xs text-muted">
+        <RotateCw className="size-3.5 text-muted-foreground" />
+        <div className="flex flex-1 items-center gap-2 truncate rounded-md bg-white/5 px-3 py-1.5 text-xs text-muted-foreground">
           <Lock className="size-3 shrink-0" />
           <span className="truncate">target.com/s?searchTerm=wireless+headphones</span>
         </div>
@@ -145,7 +145,7 @@ function BrowserPanel() {
       <div className="relative flex-1 overflow-hidden p-5">
         <div className="flex flex-wrap gap-2">
           {["Under $150", "Wireless", "Over-ear", "4★ & up"].map((chip) => (
-            <span key={chip} className="rounded-full border border-white/10 px-3 py-1 text-[11px] text-muted">
+            <span key={chip} className="rounded-full border border-white/10 px-3 py-1 text-[11px] text-muted-foreground">
               {chip}
             </span>
           ))}
@@ -155,7 +155,7 @@ function BrowserPanel() {
           {products.map((product, i) => (
             <div
               key={product.name}
-              className={`rounded-lg border bg-white/[0.02] p-2.5 ${i === 0 ? "border-accent/60 shadow-[0_0_30px_-10px] shadow-accent" : "border-white/5"}`}
+              className={`rounded-lg border bg-white/[0.02] p-2.5 ${i === 0 ? "border-brand/60 shadow-[0_0_30px_-10px] shadow-brand" : "border-white/5"}`}
             >
               <Image src={product.image} alt="" sizes="200px" className="aspect-square rounded-md object-cover" />
               <div className="mt-2.5 h-2 w-4/5 rounded bg-white/15" />
@@ -177,8 +177,8 @@ function BrowserPanel() {
         </svg>
 
         <div className="glass absolute inset-x-5 bottom-5 flex items-center gap-3 rounded-lg px-4 py-2.5 text-xs">
-          <span className="size-1.5 animate-pulse rounded-full bg-accent" />
-          <span className="text-muted">
+          <span className="size-1.5 animate-pulse rounded-full bg-brand" />
+          <span className="text-muted-foreground">
             Reading reviews for <span className="text-foreground">Nova ANC Over-Ear</span>…
           </span>
         </div>

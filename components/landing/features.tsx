@@ -59,13 +59,13 @@ export function Features() {
             className={`group relative flex items-center gap-8 overflow-hidden rounded-2xl border border-white/8 bg-surface p-7 transition-colors hover:border-white/20 ${visual ? "lg:col-span-2" : ""}`}
           >
             {/* Hover glow */}
-            <div className="pointer-events-none absolute -top-24 -right-24 size-56 rounded-full bg-accent/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
+            <div className="pointer-events-none absolute -top-24 -right-24 size-56 rounded-full bg-brand/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
             <div className="flex-1">
-              <span className="grid size-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-accent">
+              <span className="grid size-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand">
                 <Icon className="size-5" />
               </span>
               <h3 className="mt-6 text-lg font-semibold">{title}</h3>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{body}</p>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{body}</p>
             </div>
             {visual && (
               <div className="hidden w-64 shrink-0 transition-transform duration-500 group-hover:-translate-y-1 lg:block">
@@ -82,7 +82,7 @@ export function Features() {
 function LiveListing() {
   return (
     <div className="rounded-xl border border-white/10 bg-background/80 p-3 text-xs">
-      <div className="flex items-center gap-1.5 rounded-md bg-white/5 px-2 py-1.5 text-muted">
+      <div className="flex items-center gap-1.5 rounded-md bg-white/5 px-2 py-1.5 text-muted-foreground">
         <Lock className="size-3" />
         <span className="truncate">target.com/p/nova-anc-over-ear</span>
       </div>
@@ -96,7 +96,7 @@ function LiveListing() {
         </div>
         <p className="font-display text-lg font-semibold">$129.99</p>
       </div>
-      <p className="mt-3 border-t border-white/5 pt-2 text-[11px] text-muted">Read from the page just now</p>
+      <p className="mt-3 border-t border-white/5 pt-2 text-[11px] text-muted-foreground">Read from the page just now</p>
     </div>
   );
 }
@@ -105,13 +105,13 @@ function CartHandoff() {
   return (
     <div className="rounded-xl border border-white/10 bg-background/80 p-3 text-xs">
       <div className="flex justify-between">
-        <span className="text-muted">Cart · 1 item</span>
+        <span className="text-muted-foreground">Cart · 1 item</span>
         <span className="font-medium">$129.99</span>
       </div>
-      <div className="my-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-accent">
-        <span className="h-px flex-1 bg-accent/30" />
+      <div className="my-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-brand">
+        <span className="h-px flex-1 bg-brand/30" />
         Agent stops here
-        <span className="h-px flex-1 bg-accent/30" />
+        <span className="h-px flex-1 bg-brand/30" />
       </div>
       <div className="flex items-center justify-center gap-2 rounded-md bg-foreground py-2 font-semibold text-background">
         <Hand className="size-3.5" />
@@ -124,13 +124,13 @@ function CartHandoff() {
 function PrivateLogin() {
   return (
     <div className="rounded-xl border border-white/10 bg-background/80 p-3 text-xs">
-      <p className="text-muted">Password</p>
+      <p className="text-muted-foreground">Password</p>
       <div className="mt-1.5 flex items-center justify-between rounded-md border border-white/10 px-2.5 py-2">
         <span className="tracking-[0.3em]">••••••••••</span>
-        <span className="h-3.5 w-px animate-pulse bg-accent" />
+        <span className="h-3.5 w-px animate-pulse bg-brand" />
       </div>
-      <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
-        <ShieldCheck className="size-3.5 text-accent" />
+      <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <ShieldCheck className="size-3.5 text-brand" />
         Typed by you, never seen by us
       </p>
     </div>

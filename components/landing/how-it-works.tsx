@@ -41,11 +41,11 @@ export function HowItWorks() {
             style={{ "--delay": `${i * 150}ms` } as React.CSSProperties}
             className="relative flex flex-col items-center text-center"
           >
-            <span className="grid size-14 place-items-center rounded-2xl border border-white/10 bg-background text-accent shadow-[0_0_40px_-12px] shadow-accent/50">
+            <span className="grid size-14 place-items-center rounded-2xl border border-white/10 bg-background text-brand shadow-[0_0_40px_-12px] shadow-brand/50">
               <Icon className="size-6" />
             </span>
             <h3 className="mt-7 font-display text-2xl font-semibold uppercase tracking-tight">{title}</h3>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">{body}</p>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">{body}</p>
           </li>
         ))}
       </ol>

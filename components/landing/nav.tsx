@@ -1,23 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { Show, UserButton } from "@clerk/nextjs";
 import { ArrowUpRight } from "lucide-react";
-
-export function Logo() {
-  return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="Aisle home">
-      <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
-        <path d="M12 2 2 22h4.5L12 10l5.5 12H22L12 2Z" fill="currentColor" />
-        <path d="M9.2 22 12 16l2.8 6H9.2Z" className="fill-accent" />
-      </svg>
-      <span className="font-display text-lg font-semibold tracking-[0.28em]">AISLE</span>
-    </Link>
-  );
-}
+import { Logo } from "@/components/logo";
 
 const links = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#features", label: "Features" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Nav() {
@@ -39,22 +30,36 @@ export function Nav() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-5">
-          <Link
-            href="/sign-in"
-            className="hidden text-[13px] font-semibold uppercase tracking-[0.16em] text-foreground/75 transition-colors hover:text-foreground sm:block"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/sign-up"
-            className="group flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.18em] transition-colors hover:border-white/40 hover:bg-white/5"
-          >
-            Get started
-            <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </Link>
-        </div>
+        <Suspense fallback={<div className="h-9 w-56" />}>
+          <div className="flex items-center gap-5">
+            <Show when="signed-out">
+              <Link
+                href="/sign-in"
+                className="hidden text-[13px] font-semibold uppercase tracking-[0.16em] text-foreground/75 transition-colors hover:text-foreground sm:block"
+              >
+                Sign in
+              </Link>
+              <NavButton href="/sign-up">Get started</NavButton>
+            </Show>
+            <Show when="signed-in">
+              <NavButton href="/chat">Open app</NavButton>
+              <UserButton />
+            </Show>
+          </div>
+        </Suspense>
       </nav>
     </header>
+  );
+}
+
+function NavButton({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.18em] transition-colors hover:border-white/40 hover:bg-white/5"
+    >
+      {children}
+      <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+    </Link>
   );
 }

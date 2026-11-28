@@ -20,13 +20,13 @@ export function FinalCta() {
           <h2 className="font-display text-4xl leading-tight font-semibold uppercase tracking-tight sm:text-6xl">
             Your next purchase, <span className="text-chrome">handled.</span>
           </h2>
-          <p className="mt-5 max-w-md text-muted">
+          <p className="mt-5 max-w-md text-muted-foreground">
             Tell your agent what you need. It does the searching, you make the call.
           </p>
           <div className="mt-10 flex">
             <Link
               href="/sign-up"
-              className="group flex items-center gap-3 rounded-md bg-foreground px-7 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-background transition hover:bg-white hover:shadow-[0_0_50px_-8px] hover:shadow-accent/70"
+              className="group flex items-center gap-3 rounded-md bg-foreground px-7 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-background transition hover:bg-white hover:shadow-[0_0_50px_-8px] hover:shadow-brand/70"
             >
               Start for free
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
