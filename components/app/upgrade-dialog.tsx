@@ -1,23 +1,39 @@
 "use client";
 
 import { useState } from "react";
+import { useAction } from "convex/react";
 import { Check } from "lucide-react";
+import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { errorMessage } from "@/lib/convex";
 import { cn } from "@/lib/utils";
 
 const features = ["200 agent runs per month", "Live browser view and takeover", "Your cart saved between chats", "Cancel anytime"];
 
 export function UpgradeDialog({ children }: { children: React.ReactNode }) {
   const [yearly, setYearly] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
+  const createCheckout = useAction(api.stripe.createCheckout);
+
+  async function continueToCheckout() {
+    setPending(true);
+    setError(undefined);
+    try {
+      window.location.assign(await createCheckout({ interval: yearly ? "year" : "month" }));
+    } catch (e) {
+      setError(errorMessage(e));
+      setPending(false);
+    }
+  }
 
   return (
     <Dialog>
@@ -58,12 +74,10 @@ export function UpgradeDialog({ children }: { children: React.ReactNode }) {
           ))}
         </ul>
 
-        {/* Stripe Checkout redirect goes here once billing is wired up. */}
-        <DialogClose asChild>
-          <Button size="lg" className="mt-2 h-11 w-full">
-            Continue to checkout
-          </Button>
-        </DialogClose>
+        <Button size="lg" className="mt-2 h-11 w-full" disabled={pending} onClick={continueToCheckout}>
+          {pending ? "Opening checkout…" : "Continue to checkout"}
+        </Button>
+        {error && <p className="text-center text-xs text-red-300">{error}</p>}
       </DialogContent>
     </Dialog>
   );

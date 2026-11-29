@@ -3,42 +3,48 @@
 import { useState } from "react";
 import { ArrowUp, Sparkles, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { api } from "@/convex/_generated/api";
 import { UpgradeDialog } from "@/components/app/upgrade-dialog";
-import { usage } from "@/lib/fake-data";
+import { useAuthedQuery } from "@/lib/convex";
+import { formatDate } from "@/lib/utils";
 
 type Props = {
   running: boolean;
-  onSend: (text: string) => void;
+  /** Resolves false if the message wasn't sent, so the text is put back. */
+  onSend: (text: string) => Promise<boolean>;
   onStop: () => void;
   placeholder?: string;
 };
 
 export function Composer({ running, onSend, onStop, placeholder = "Ask your agent to find something…" }: Props) {
   const [text, setText] = useState("");
-  const outOfRuns = usage.used >= usage.limit;
+  const usage = useAuthedQuery(api.users.me, {});
 
-  if (outOfRuns) {
+  if (usage && usage.used >= usage.limit) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-surface p-5 text-center sm:flex-row sm:text-left">
         <p className="flex-1 text-sm text-muted-foreground">
-          You’ve used all {usage.limit} runs this month. Upgrade to keep shopping, or wait until {usage.resetsOn}.
+          You’ve used all {usage.limit} runs this month.{" "}
+          {usage.plan === "free" ? `Upgrade to keep shopping, or wait until ${formatDate(usage.resetsAt)}.` : `They reset on ${formatDate(usage.resetsAt)}.`}
         </p>
-        <UpgradeDialog>
-          <Button className="gap-2">
-            <Sparkles />
-            Upgrade to Pro
-          </Button>
-        </UpgradeDialog>
+        {usage.plan === "free" && (
+          <UpgradeDialog>
+            <Button className="gap-2">
+              <Sparkles />
+              Upgrade to Pro
+            </Button>
+          </UpgradeDialog>
+        )}
       </div>
     );
   }
 
-  function submit(event?: React.FormEvent) {
+  async function submit(event?: React.FormEvent) {
     event?.preventDefault();
     const value = text.trim();
     if (!value || running) return;
-    onSend(value);
     setText("");
+    if (!(await onSend(value))) setText(value);
   }
 
   return (

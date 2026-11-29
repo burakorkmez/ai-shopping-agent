@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { shadcn } from "@clerk/ui/themes";
 import type { Metadata } from "next";
 import { Inter, Montserrat } from "next/font/google";
+import { ConvexClientProvider } from "@/components/convex-client-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`dark ${inter.variable} ${montserrat.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
         <ClerkProvider appearance={{ theme: shadcn }}>
-          <TooltipProvider>{children}</TooltipProvider>
+          <ConvexClientProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </ConvexClientProvider>
         </ClerkProvider>
       </body>
     </html>

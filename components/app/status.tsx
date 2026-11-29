@@ -1,4 +1,4 @@
-import type { ConversationStatus } from "@/lib/fake-data";
+import type { ConversationStatus } from "@/convex/lib";
 import { cn } from "@/lib/utils";
 
 const statusStyles: Record<Exclude<ConversationStatus, "idle">, { dot: string; label: string; text: string }> = {

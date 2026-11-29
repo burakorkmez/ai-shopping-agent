@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import { Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { AccountRow, ConfirmButton } from "@/components/app/settings-parts";
-import { UpgradeDialog } from "@/components/app/upgrade-dialog";
+import { AccountRow, ConfirmButton, DeleteAccountButton, PlanActions } from "@/components/app/settings-parts";
 import { UsageMeter } from "@/components/app/usage-meter";
-import { targetSession, usage } from "@/lib/fake-data";
+import { targetSession } from "@/lib/fake-data";
 
 export const metadata: Metadata = { title: "Settings — Aisle" };
 
@@ -21,17 +18,7 @@ export default function SettingsPage() {
         <Section title="Plan and usage" description="Runs that fail on our side are never counted.">
           <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
             <UsageMeter />
-            {usage.plan === "Free" ? (
-              <UpgradeDialog>
-                <Button className="gap-2">
-                  <Sparkles />
-                  Upgrade to Pro
-                </Button>
-              </UpgradeDialog>
-            ) : (
-              // Opens the Stripe Customer Portal once billing is wired up.
-              <Button variant="outline">Manage billing</Button>
-            )}
+            <PlanActions />
           </div>
         </Section>
 
@@ -44,6 +31,7 @@ export default function SettingsPage() {
             <Detail label="Signed in to Target" value={targetSession.signedIn ? "Yes" : "No"} />
             <Detail label="Last used" value={targetSession.lastUsed} />
           </dl>
+          {/* Browser integration: real values from the Browserbase Context, and reset deletes it. */}
           <div className="mt-6">
             <ConfirmButton
               label="Reset Target session"
@@ -55,12 +43,7 @@ export default function SettingsPage() {
         </Section>
 
         <Section title="Delete account" description="Permanently delete your account, conversations and saved browser session.">
-          <ConfirmButton
-            label="Delete account"
-            title="Delete your account?"
-            description="This permanently deletes your account, all conversations and your saved Target session, and cancels any subscription. This can’t be undone."
-            confirmLabel="Delete account"
-          />
+          <DeleteAccountButton />
         </Section>
       </div>
     </main>

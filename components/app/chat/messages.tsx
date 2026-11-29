@@ -1,37 +1,83 @@
 import Image from "next/image";
+import type { FunctionReturnType } from "convex/server";
 import { AlertTriangle, Check, ChevronDown, ExternalLink, Hand, Loader2, RotateCw, ShoppingCart, Star, X } from "lucide-react";
+import type { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
-import { formatPrice, products, type Message, type RunStep } from "@/lib/fake-data";
-import { cn } from "@/lib/utils";
+import { cn, formatDuration, formatPrice, formatTime } from "@/lib/utils";
+
+export type Chat = NonNullable<FunctionReturnType<typeof api.conversations.get>>;
+export type ChatMessage = Chat["messages"][number];
+export type Product = Chat["products"][number];
+type Run = NonNullable<ChatMessage["run"]>;
+type Products = Map<Id<"products">, Product>;
+type RunStep = { label: string; status: "done" | "active" | "error" };
+type NoticeData = { kind: "help" | "error"; text: string };
 
 export type MessageActions = {
   onTakeControl: () => void;
   onRetry: () => void;
   onCheckout: () => void;
+  onAddToCart: (product: Product) => void;
 };
 
-export function MessageItem({ message, actions }: { message: Message; actions: MessageActions }) {
+/** The last step of a live run is the one in progress. */
+function stepsOf(run: Run): RunStep[] {
+  const steps = run.steps.map((step, i): RunStep => ({
+    label: step.label,
+    status: step.kind === "error" ? "error" : run.status === "running" && i === run.steps.length - 1 ? "active" : "done",
+  }));
+  if (run.status === "cancelled") steps.push({ label: "Stopped by you", status: "error" });
+  return steps;
+}
+
+function noticeOf(run: Run): NoticeData | undefined {
+  if (run.status === "paused_for_user" && run.helpRequest) return { kind: "help", text: run.helpRequest };
+  if (run.status === "failed") {
+    const refund = run.countsTowardQuota ? "" : " This run wasn’t counted against your monthly runs.";
+    return { kind: "error", text: `${run.error ?? "Something went wrong."}${refund}` };
+  }
+}
+
+export function MessageItem({
+  message,
+  products,
+  isLatest,
+  actions,
+}: {
+  message: ChatMessage;
+  products: Products;
+  isLatest: boolean;
+  actions: MessageActions;
+}) {
   if (message.role === "user") {
     return (
-      <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-white/[0.08] px-4 py-2.5 text-sm leading-relaxed">
+      <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-white/[0.08] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap">
         {message.text}
       </div>
     );
   }
 
-  const isWorking = message.steps?.some((s) => s.status === "active") && !message.text;
+  const { run } = message;
+  const steps = run ? stepsOf(run) : [];
+  const duration = run?.endedAt ? formatDuration(run.endedAt - run.startedAt) : undefined;
+  const isWorking = run?.status === "running" && !message.text;
+  const notice = run && noticeOf(run);
+  const pick = (ids?: Id<"products">[]) => (ids ?? []).flatMap((id) => products.get(id) ?? []);
 
   return (
     <div className="flex gap-3">
       <AgentAvatar />
       <div className="min-w-0 flex-1 space-y-4">
-        {message.steps && <RunSteps steps={message.steps} duration={message.duration} />}
+        {steps.length > 0 && <RunSteps steps={steps} duration={duration} />}
         {isWorking && <TypingDots />}
-        {message.text && <p className="text-sm leading-relaxed text-foreground/90">{message.text}</p>}
-        {message.productIds && <ProductGrid ids={message.productIds} bestPickId={message.bestPickId} />}
-        {message.comparisonIds && <ComparisonTable ids={message.comparisonIds} />}
-        {message.cart && <CartSummary items={message.cart} onCheckout={actions.onCheckout} />}
-        {message.notice && <Notice notice={message.notice} actions={actions} />}
+        {message.text && <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">{message.text}</p>}
+        {message.productIds && (
+          <ProductGrid items={pick(message.productIds)} bestPickId={message.bestPickId} onAddToCart={actions.onAddToCart} />
+        )}
+        {message.comparisonIds && <ComparisonTable items={pick(message.comparisonIds)} />}
+        {message.cart && <CartSummary items={message.cart} products={products} onCheckout={actions.onCheckout} />}
+        {notice && <Notice notice={notice} actions={actions} showAction={isLatest} />}
       </div>
     </div>
   );
@@ -100,35 +146,52 @@ function RunSteps({ steps, duration }: { steps: RunStep[]; duration?: string }) 
   );
 }
 
-function ProductGrid({ ids, bestPickId }: { ids: string[]; bestPickId?: string }) {
-  const items = ids.map((id) => products[id]);
+function ProductImage({ product, size, className }: { product: Product; size: number; className: string }) {
+  if (!product.imageUrl) return <div className={cn(className, "bg-white/5")} />;
+  // Unoptimized: product images can come from any host the store uses.
+  return <Image src={product.imageUrl} alt="" width={size} height={size} className={className} unoptimized />;
+}
+
+function ProductGrid({
+  items,
+  bestPickId,
+  onAddToCart,
+}: {
+  items: Product[];
+  bestPickId?: Id<"products">;
+  onAddToCart: (product: Product) => void;
+}) {
+  if (items.length === 0) return null;
   return (
     <div className="space-y-2">
       <div className="grid gap-3 sm:grid-cols-3">
         {items.map((product) => (
           <article
-            key={product.id}
+            key={product._id}
             className={cn(
               "group relative flex flex-col rounded-xl border p-2.5 transition-colors",
-              product.id === bestPickId ? "border-brand/50 bg-brand/[0.04]" : "border-white/8 bg-white/[0.02] hover:border-white/15",
+              product._id === bestPickId ? "border-brand/50 bg-brand/[0.04]" : "border-white/8 bg-white/[0.02] hover:border-white/15",
             )}
           >
-            {product.id === bestPickId && (
+            {product._id === bestPickId && (
               <span className="absolute top-4 left-4 z-10 rounded bg-brand px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-background">
                 Best pick
               </span>
             )}
-            <Image src={product.image} alt={product.title} sizes="200px" className="aspect-square rounded-lg object-cover" />
+            <ProductImage product={product} size={400} className="aspect-square rounded-lg bg-white object-contain" />
             <h4 className="mt-3 line-clamp-2 text-sm leading-snug font-medium">{product.title}</h4>
             <div className="mt-1.5 flex items-center justify-between text-sm">
               <span className="font-semibold">{formatPrice(product.price)}</span>
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Star className="size-3 fill-current text-amber-300" />
-                {product.rating} ({product.reviewCount.toLocaleString()})
-              </span>
+              {product.rating !== undefined && (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Star className="size-3 fill-current text-amber-300" />
+                  {product.rating}
+                  {product.reviewCount !== undefined && ` (${product.reviewCount.toLocaleString()})`}
+                </span>
+              )}
             </div>
             <div className="mt-3 flex gap-1.5">
-              <Button variant="outline" size="sm" className="flex-1 gap-1.5">
+              <Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={() => onAddToCart(product)}>
                 <ShoppingCart />
                 Add to cart
               </Button>
@@ -141,19 +204,18 @@ function ProductGrid({ ids, bestPickId }: { ids: string[]; bestPickId?: string }
           </article>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">Prices as of {items[0].capturedAt}</p>
+      <p className="text-xs text-muted-foreground">Prices as of {formatTime(items[0]._creationTime)}</p>
     </div>
   );
 }
 
-function ComparisonTable({ ids }: { ids: string[] }) {
-  const items = ids.map((id) => products[id]);
-  const rows: { label: string; value: (p: (typeof items)[number]) => string }[] = [
+function ComparisonTable({ items }: { items: Product[] }) {
+  if (items.length === 0) return null;
+  const specKeys = [...new Set(items.flatMap((p) => Object.keys(p.specs ?? {})))];
+  const rows: { label: string; value: (p: Product) => string }[] = [
     { label: "Price", value: (p) => formatPrice(p.price) },
-    { label: "Rating", value: (p) => `${p.rating} ★` },
-    { label: "Battery", value: (p) => p.specs.battery },
-    { label: "Noise cancelling", value: (p) => p.specs.noiseCancelling },
-    { label: "Weight", value: (p) => p.specs.weight },
+    { label: "Rating", value: (p) => (p.rating !== undefined ? `${p.rating} ★` : "—") },
+    ...specKeys.map((key) => ({ label: key, value: (p: Product) => p.specs?.[key] ?? "—" })),
   ];
 
   return (
@@ -163,9 +225,9 @@ function ComparisonTable({ ids }: { ids: string[] }) {
           <tr className="border-b border-white/8">
             <th className="w-1/3 p-3" />
             {items.map((p) => (
-              <th key={p.id} className="p-3 text-left font-medium">
+              <th key={p._id} className="p-3 text-left font-medium">
                 <div className="flex items-center gap-2.5">
-                  <Image src={p.image} alt="" sizes="36px" className="size-9 rounded-md object-cover" />
+                  <ProductImage product={p} size={72} className="size-9 rounded-md bg-white object-contain" />
                   <span className="line-clamp-2 text-xs leading-snug">{p.title}</span>
                 </div>
               </th>
@@ -177,7 +239,7 @@ function ComparisonTable({ ids }: { ids: string[] }) {
             <tr key={row.label} className="border-b border-white/5 last:border-0">
               <td className="p-3 text-xs text-muted-foreground">{row.label}</td>
               {items.map((p) => (
-                <td key={p.id} className="p-3 text-sm">
+                <td key={p._id} className="p-3 text-sm">
                   {row.value(p)}
                 </td>
               ))}
@@ -189,8 +251,20 @@ function ComparisonTable({ ids }: { ids: string[] }) {
   );
 }
 
-function CartSummary({ items, onCheckout }: { items: { productId: string; quantity: number }[]; onCheckout: () => void }) {
-  const subtotal = items.reduce((sum, item) => sum + products[item.productId].price * item.quantity, 0);
+function CartSummary({
+  items,
+  products,
+  onCheckout,
+}: {
+  items: NonNullable<ChatMessage["cart"]>;
+  products: Products;
+  onCheckout: () => void;
+}) {
+  const lines = items.flatMap((item) => {
+    const product = products.get(item.productId);
+    return product ? [{ ...item, product }] : [];
+  });
+  const subtotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
   return (
     <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
       <div className="flex items-center gap-2 text-sm font-medium">
@@ -198,16 +272,15 @@ function CartSummary({ items, onCheckout }: { items: { productId: string; quanti
         Your Target cart
       </div>
       <ul className="mt-3 space-y-3">
-        {items.map((item) => {
-          const p = products[item.productId];
+        {lines.map(({ productId, quantity, product: p }) => {
           return (
-            <li key={item.productId} className="flex items-center gap-3">
-              <Image src={p.image} alt="" sizes="44px" className="size-11 rounded-lg object-cover" />
+            <li key={productId} className="flex items-center gap-3">
+              <ProductImage product={p} size={88} className="size-11 rounded-lg bg-white object-contain" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">{p.title}</p>
-                <p className="text-xs text-muted-foreground">Qty {item.quantity}</p>
+                <p className="text-xs text-muted-foreground">Qty {quantity}</p>
               </div>
-              <span className="text-sm font-medium">{formatPrice(p.price * item.quantity)}</span>
+              <span className="text-sm font-medium">{formatPrice(p.price * quantity)}</span>
             </li>
           );
         })}
@@ -225,7 +298,7 @@ function CartSummary({ items, onCheckout }: { items: { productId: string; quanti
   );
 }
 
-function Notice({ notice, actions }: { notice: NonNullable<Extract<Message, { role: "assistant" }>["notice"]>; actions: MessageActions }) {
+function Notice({ notice, actions, showAction }: { notice: NoticeData; actions: MessageActions; showAction: boolean }) {
   const help = notice.kind === "help";
   return (
     <div className={cn("rounded-xl border p-4", help ? "border-amber-400/30 bg-amber-400/[0.06]" : "border-red-400/25 bg-red-400/[0.06]")}>
@@ -233,10 +306,12 @@ function Notice({ notice, actions }: { notice: NonNullable<Extract<Message, { ro
         {help ? <Hand className="mt-0.5 size-4 shrink-0 text-amber-300" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-300" />}
         <p className="text-sm leading-relaxed text-foreground/90">{notice.text}</p>
       </div>
-      <Button onClick={help ? actions.onTakeControl : actions.onRetry} variant="outline" size="sm" className="mt-3 ml-7 gap-1.5">
-        {help ? <Hand /> : <RotateCw />}
-        {help ? "Take control" : "Try again"}
-      </Button>
+      {showAction && (
+        <Button onClick={help ? actions.onTakeControl : actions.onRetry} variant="outline" size="sm" className="mt-3 ml-7 gap-1.5">
+          {help ? <Hand /> : <RotateCw />}
+          {help ? "Take control" : "Try again"}
+        </Button>
+      )}
     </div>
   );
 }
