@@ -8,7 +8,7 @@ export function LegalPage({
 }: {
   title: string;
   updated: string;
-  sections: { heading: string; body: string }[];
+  sections: { heading: string; body: string | string[] }[];
 }) {
   return (
     <PageShell>
@@ -22,7 +22,11 @@ export function LegalPage({
           {sections.map((section) => (
             <section key={section.heading}>
               <h2 className="text-lg font-semibold">{section.heading}</h2>
-              <p className="mt-3 leading-relaxed text-muted-foreground">{section.body}</p>
+              {[section.body].flat().map((paragraph) => (
+                <p key={paragraph} className="mt-3 leading-relaxed text-muted-foreground">
+                  {paragraph}
+                </p>
+              ))}
             </section>
           ))}
         </div>
