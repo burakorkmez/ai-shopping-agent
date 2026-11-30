@@ -44,7 +44,7 @@ export default function PrivacyPage() {
           heading: "5. Who we share it with",
           body: [
             "We share information only with the service providers that run Aisle, and only what each one needs:",
-            "Clerk: sign-in and account management. Convex: the database that stores your account, conversations and run history. Stripe: payments and subscriptions; it receives your email address and your Aisle account ID. Sentry: error reports, performance data and session replays, stored in Sentry’s EU (Germany) region. [Hosting provider]: hosts the website.",
+            "Clerk: sign-in and account management. Convex: the database that stores your account, conversations and run history, hosted in the EU (Ireland). Stripe: payments and subscriptions; it receives your email address and your Aisle account ID. Sentry: error reports, performance data and session replays, stored in Sentry’s EU (Germany) region. Vercel: hosts the website.",
             "Browserbase runs the cloud browser and provides the AI models the agent uses, through its model gateway [and its model provider, (name)]. To find and pick products, the AI receives your request and the content of the Target pages the agent reads. If you’re signed in to Target, that can include information Target shows on those pages.",
             "Target receives what any shopper’s browser sends to Target.com. That includes your request text, which the agent enters as a Target search, the items added to your cart, and anything you type into the live browser. Target’s own privacy policy covers how Target uses it.",
             "We may also disclose information if the law requires it, to protect rights and safety, or as part of a merger, acquisition or sale of assets, in which case this policy continues to apply to it.",
@@ -82,7 +82,7 @@ export default function PrivacyPage() {
         },
         {
           heading: "11. Where your information is processed",
-          body: "Our service providers process information in the United States and, for Sentry, the European Union. [If you’re outside those regions, your information is transferred there under appropriate safeguards, such as Standard Contractual Clauses.]",
+          body: "Your account, conversations and diagnostics are stored in the European Union (Convex in Ireland, Sentry in Germany). Other service providers, including Clerk, Stripe, Browserbase and Vercel, may process information in the United States. [If you’re outside those regions, your information is transferred there under appropriate safeguards, such as Standard Contractual Clauses.]",
         },
         {
           heading: "12. Changes to this policy",
